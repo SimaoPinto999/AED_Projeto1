@@ -284,10 +284,22 @@ void ImageDestroy(Image* imgp) {
 Image ImageCopy(const Image img) {
   assert(img != NULL);
 
-  // TO BE COMPLETED
-  // ...
+  Image p = ImageCreate(img->width, img->height);
+  assert(p != NULL);
 
-  return NULL;
+  for (uint32 i = 0; i < img->height; i++) {
+    for (uint32 j = 0; j < img->width; j++) {
+      p->image[i][j] = img->image[i][j];
+    }
+  }
+
+  p->num_colors = img->num_colors;
+
+  for (uint16 i = 0; i < img->num_colors; i++) {
+    p->LUT[i] = img->LUT[i];
+  }
+
+  return p;
 }
 
 /// Printing on the console
@@ -556,10 +568,24 @@ int ImageIsEqual(const Image img1, const Image img2) {
   assert(img1 != NULL);
   assert(img2 != NULL);
 
-  // TO BE COMPLETED
-  // ...
+  if (img1->width != img2->width || img1->height != img2->height) {
+    return 0;
+  }
 
-  return 0;
+  for (uint32 i = 0; i < img1->height; i++) {
+    for (uint32 j = 0; j < img1->width; j++) {
+      uint16 pixel1 = img1->image[i][j];
+      uint16 pixel2 = img2->image[i][j];
+      rgb_t color1 = img1->LUT[pixel1];
+      rgb_t color2 = img2->LUT[pixel2];
+      
+      if (color1 != color2) {
+        return 0;
+      }
+    }
+  }
+
+  return 1;
 }
 
 int ImageIsDifferent(const Image img1, const Image img2) {
@@ -586,10 +612,21 @@ int ImageIsDifferent(const Image img1, const Image img2) {
 Image ImageRotate90CW(const Image img) {
   assert(img != NULL);
 
-  // TO BE COMPLETED
-  // ...
+  Image newImage = ImageCreate(img->height, img->width);
+  assert(newImage != NULL);
 
-  return NULL;
+  for (uint32 i = 0; i < img->height; i++) {
+    for (uint32 j = 0; j < img->width; j++) {
+      uint32 new_i = j;
+      uint32 new_j = img->height - 1 - i; // formula para rotacionar 90 graus CW
+      int orgColorIndex = img->image[i][j];
+      rgb_t orgColor = img->LUT[orgColorIndex];
+      int newIndex = LUTAllocColor(newImage, orgColor);
+      newImage->image[new_i][new_j] = newIndex;
+    }
+  }
+
+  return newImage;
 }
 
 /// Rotate 180 degrees clockwise (CW).
@@ -601,10 +638,21 @@ Image ImageRotate90CW(const Image img) {
 Image ImageRotate180CW(const Image img) {
   assert(img != NULL);
 
-  // TO BE COMPLETED
-  // ...
+  Image newImage = ImageCreate(img->width, img->height);
+  assert(newImage != NULL);
 
-  return NULL;
+  for (uint32 i = 0; i < img->height; i++) {
+    for (uint32 j = 0; j < img->width; j++) {
+      uint32 new_i = img->height - 1 - i; // formula para rotacionar 180 graus CW
+      uint32 new_j = img->width - 1 - j; // formula para rotacionar 180 graus CW
+      int orgColorIndex = img->image[i][j];
+      rgb_t orgColor = img->LUT[orgColorIndex];
+      int newIndex = LUTAllocColor(newImage, orgColor);
+      newImage->image[new_i][new_j] = newIndex;
+    }
+  }
+
+  return newImage;
 }
 
 /// Check whether pixel coords (u, v) are inside img.
