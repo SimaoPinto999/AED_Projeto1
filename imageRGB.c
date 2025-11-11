@@ -11,12 +11,12 @@
 /// 2025
 
 // Student authors (fill in below):
-// NMec:
-// Name:
-// NMec:
-// Name:
+// NMec: 
+// Name: 
+// NMec: 126099
+// Name: Simão Pinto
 //
-// Date:
+// Date: 11/11/2025
 //
 
 #include "imageRGB.h"
@@ -568,6 +568,7 @@ int ImageIsEqual(const Image img1, const Image img2) {
   assert(img1 != NULL);
   assert(img2 != NULL);
 
+  PIXMEM = 2;
   if (img1->width != img2->width || img1->height != img2->height) {
     return 0;
   }
@@ -578,7 +579,8 @@ int ImageIsEqual(const Image img1, const Image img2) {
       uint16 pixel2 = img2->image[i][j];
       rgb_t color1 = img1->LUT[pixel1];
       rgb_t color2 = img2->LUT[pixel2];
-      
+
+      PIXMEM++;
       if (color1 != color2) {
         return 0;
       }

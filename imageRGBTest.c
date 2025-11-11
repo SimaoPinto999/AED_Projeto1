@@ -67,6 +67,97 @@ int main(int argc, char* argv[]) {
   Image image_3 = ImageCreatePalete(4 * 32, 4 * 32, 4);
   ImageSavePPM(image_3, "palete.ppm");
 
+  InstrReset();
+
+  printf("9) ImageIsEqual\n");
+
+  int numCaso = 1;
+  Image img_A_1 = ImageCreate(100, 100);
+  Image img_A_2 = ImageCreate(100, 101);
+
+  int is_equal_A = ImageIsEqual(img_A_1, img_A_2); // Different dimensions
+  unsigned long num_comparisons = InstrCount[0];
+  InstrCount[numCaso++] = num_comparisons; // Store for next scenario
+
+  printf("Resultado: %s\n", is_equal_A ? "Iguais" : "Diferentes");
+  printf("Tamanho: 100x101 Pixels: 10100\n");
+  printf("Comparações Registadas: %lu\n", num_comparisons);
+
+  
+  Image img_B_1 = ImageCreateChess(200, 150, 20, 0x00ff00);
+  Image img_B_2 = ImageCopy(img_B_1);
+ 
+  int is_equal_B = ImageIsEqual(img_B_1, img_B_2); // Same dimensions and content
+  num_comparisons = InstrCount[0];
+  InstrCount[numCaso++] = num_comparisons; // Store for next scenario
+
+  printf("\nResultado: %s\n", is_equal_B ? "Iguais" : "Diferentes");
+  printf("Tamanho: 200x150 Pixels: 30000\n");
+  printf("Comparações Registadas: %ld\n", num_comparisons);
+
+  Image img_C_1 = ImageCreateChess(64, 64, 8, 0x00FF00);
+  Image img_C_2 = ImageCopy(img_C_1);
+
+  int is_equal_C = ImageIsEqual(img_C_1, img_C_2); // Same dimensions and content
+  num_comparisons = InstrCount[0];
+  InstrCount[numCaso++] = num_comparisons; // Store for next scenario
+
+  printf("\nResultado: %s\n", is_equal_C ? "Iguais" : "Diferentes");
+  printf("Tamanho: 64x64 Pixels: 4096\n");
+  printf("Comparações Registadas: %ld\n", num_comparisons);
+
+  Image img_D_1 = ImageCreateChess(300, 300, 100, 0x800080);
+  Image img_D_2 = ImageCreateChess(300, 300, 101, 0x800080);
+
+  int is_equal_D = ImageIsEqual(img_D_1, img_D_2); // Same dimensions, different content
+  num_comparisons = InstrCount[0];
+  InstrCount[numCaso++] = num_comparisons; // Store for next scenario
+
+  printf("\nResultado: %s\n", is_equal_D ? "Iguais" : "Diferentes");
+  printf("Tamanho: 300x300 Pixels: 90000\n");
+  printf("Comparações Registadas: %ld\n", num_comparisons);
+
+  Image img_E_1 = ImageCreateChess(500, 300, 1, 0x0000FF);
+  Image img_E_2 = ImageCreateChess(500, 300, 1, 0x0000FF);
+
+  int is_equal_E = ImageIsEqual(img_E_1, img_E_2); // Same dimensions and content
+  num_comparisons = InstrCount[0];
+  InstrCount[numCaso++] = num_comparisons; // Store for next scenario
+
+  printf("\nResultado: %s\n", is_equal_E ? "Iguais" : "Diferentes");
+  printf("Tamanho: 500x300 Pixels: 150000\n");
+  printf("Comparações Registadas: %ld\n", num_comparisons);
+
+  /* Debug: Print InstrCount array
+  for(int i = 0; i < 10; i++) {
+    printf("\nCenário %d: Comparações Registadas = %lu\n", i, InstrCount[i]);
+  }
+  */
+
+  printf("\nTabela de Comparações\n");
+  printf("Cenário | Tamanho Imagem | Pixels   | Comparações Registadas\n");
+  printf("---------------------------------------------------------\n");
+  printf("   1    |     100x101    |  10100   | %lu\n", InstrCount[1]);
+  printf("   2    |     200x150    |  30000   | %lu\n", InstrCount[2]);
+  printf("   3    |      64x64     |  4096    | %lu\n", InstrCount[3]);
+  printf("   4    |     300x300    |  90000   | %lu\n", InstrCount[4]);
+  printf("   5    |     500x300    |  150000  | %lu\n", InstrCount[5]);
+
+  printf("---------------------------------------------------------\n");
+  printf("Melhor caso O(1) | Pior caso O(W x H) ou O(P)\n");
+  printf("Sendo P o número de pixels da imagem, Height * Width\n");
+
+  ImageDestroy(&img_A_1);
+  ImageDestroy(&img_A_2);
+  ImageDestroy(&img_B_1);
+  ImageDestroy(&img_B_2);
+  ImageDestroy(&img_C_1);
+  ImageDestroy(&img_C_2);
+  ImageDestroy(&img_D_1);
+  ImageDestroy(&img_D_2);
+  ImageDestroy(&img_E_1);
+  ImageDestroy(&img_E_2);
+
   ImageDestroy(&white_image);
   ImageDestroy(&black_image);
   if (copy_image != NULL) {
