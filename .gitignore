@@ -1,0 +1,5 @@
+# Ficheiros Objeto
+*.o
+
+#o pdf
+*.pdf
