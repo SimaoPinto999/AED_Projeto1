@@ -792,8 +792,20 @@ int ImageSegmentation(Image img, FillingFunction fillFunct) {
   assert(img != NULL);
   assert(fillFunct != NULL);
 
-  // TO BE COMPLETED
-  // ...
+  int n_regions= 0;
+  uint16 curRegionColor= 0;
+  rgb_t newColor;
 
-  return 0;
+  for(int i= 0; i < (int)img->height; i++){
+    for(int j= 0; j < (int)img->width; j++){
+      if(img->image[i][j] != 0){
+        continue;
+      }
+      newColor= GenerateNextColor(img->LUT[curRegionColor]);
+      curRegionColor= LUTAllocColor(img, newColor);    
+      fillFunct(img, j, i, curRegionColor);
+      n_regions++;
+    }
+  }
+  return n_regions;
 }

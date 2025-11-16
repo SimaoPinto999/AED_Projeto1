@@ -294,5 +294,92 @@ int main(int argc, char* argv[]) {
   ImageDestroy(&img_fill122);
   ImageDestroy(&img_fill123);
 
+
+  printf("\n13) ImageSegmentation\n");
+
+  FillingFunction segFuncs[] = {
+    ImageRegionFillingRecursive,
+    ImageRegionFillingWithSTACK,
+    ImageRegionFillingWithQUEUE
+  };
+  const char* segNames[] = {
+    "ImageRegionFillingRecursive",
+    "ImageRegionFillingWithSTACK",
+    "ImageRegionFillingWithQUEUE"
+  };
+
+  for (int f = 0; f < 3; f++) {
+    FillingFunction fillFunct = segFuncs[f];
+    printf("\n13.%d) ImageSegmentation com %s\n", f + 1, segNames[f]);
+
+    // 13.x.1) Imagem totalmente branca -> 1 região
+    printf("13.%d.1) Segmentação de imagem totalmente branca\n", f + 1);
+
+    Image img_seg1 = ImageCreate(5, 5);
+
+    int regions11 = ImageSegmentation(img_seg1, fillFunct);
+    printf("Regiões encontradas: %d (esperado: 1)\n", regions11);
+    assert(regions11 == 1);
+
+    // Deve ter acrescentado 1 cor à LUT (WHITE e BLACK -> +1)
+    uint16 colors_after1 = ImageColors(img_seg1);
+    printf("Num. de cores após segmentação: %u (esperado: 3)\n", colors_after1);
+    assert(colors_after1 == 3);
+
+    // Segunda vez não deve encontrar mais regiões brancas
+    int regions12 = ImageSegmentation(img_seg1, fillFunct);
+    printf("Regiões encontradas na 2ª chamada: %d (esperado: 0)\n", regions12);
+    assert(regions12 == 0);
+
+
+    // 13.x.2) Padrão de xadrez 4x4 (edge=2) -> 2 regiões brancas
+    printf("\n13.%d.2) Segmentação de padrão de xadrez (4x4, edge=2)\n", f + 1);
+
+    // Padrão:
+    // [B B]
+    // [B B]
+    // [W W]
+    // [W W]
+    // (ou equivalente, mas com 2 blocos de branco desconectados)
+    Image img_seg2 = ImageCreateChess(4, 4, 2, 0x000000);
+
+    int regions21 = ImageSegmentation(img_seg2, fillFunct);
+    printf("Regiões encontradas: %d (esperado: 2)\n", regions21);
+    assert(regions21 == 2);
+
+    // Depois de segmentar, não deve restar branco
+    int regions22 = ImageSegmentation(img_seg2, fillFunct);
+    printf("Regiões encontradas na 2ª chamada: %d (esperado: 0)\n", regions22);
+    assert(regions22 == 0);
+
+    // LUT: WHITE, BLACK, + duas cores novas para as 2 regiões
+    uint16 colors_after2 = ImageColors(img_seg2);
+    printf("Num. de cores após segmentação: %u (esperado: 4)\n", colors_after2);
+    assert(colors_after2 == 4);
+
+    // 13.x.3) Imagem sem pixeis brancos -> 0 regiões
+    printf("\n13.%d.3) Segmentação de imagem sem pixeis brancos\n", f + 1);
+
+    // Começa tudo branco
+    Image img_seg3 = ImageCreate(3, 3);
+
+    // Pintar tudo com label 1 (preto) usando uma das funções de filling
+    // (não interessa qual, o resultado é todo != 0)
+    ImageRegionFillingWithSTACK(img_seg3, 0, 0, 1);
+
+    int regions3 = ImageSegmentation(img_seg3, fillFunct);
+    printf("Regiões encontradas: %d (esperado: 0)\n", regions3);
+    assert(regions3 == 0);
+
+    // LUT continua só com WHITE e BLACK
+    uint16 colors_after3 = ImageColors(img_seg3);
+    printf("Num. de cores após segmentação: %u (esperado: 2)\n", colors_after3);
+    assert(colors_after3 == 2);
+
+    ImageDestroy(&img_seg1);
+    ImageDestroy(&img_seg2);
+    ImageDestroy(&img_seg3);
+  }
+
   return 0;
 }
