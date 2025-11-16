@@ -754,11 +754,29 @@ int ImageRegionFillingWithQUEUE(Image img, int u, int v, uint16 label) {
   assert(ImageIsValidPixel(img, u, v));
   assert(label < FIXED_LUT_SIZE);
 
-  // TO BE COMPLETED
-  // ...
+  int num_labeled_px= 0;
 
-  return 0;
+  uint16 original_label= img->image[v][u];
+
+  int size= 4;
+  Queue* PixelCoordsStack= QueueCreate(size);
+  QueueEnqueue(PixelCoordsStack, PixelCoordsCreate(u, v));
+
+  PixelCoords head;
+  while(QueueSize(PixelCoordsStack) != 0){
+    head= QueueDequeue(PixelCoordsStack);
+    if(ImageIsValidPixel(img, head.u, head.v) && img->image[head.v][head.u] != label && img->image[head.v][head.u] == original_label){
+      img->image[head.v][head.u]= label;
+      num_labeled_px++;
+      QueueEnqueue(PixelCoordsStack, PixelCoordsCreate(head.u+1, head.v));
+      QueueEnqueue(PixelCoordsStack, PixelCoordsCreate(head.u, head.v+1));
+      QueueEnqueue(PixelCoordsStack, PixelCoordsCreate(head.u, head.v-1));
+      QueueEnqueue(PixelCoordsStack, PixelCoordsCreate(head.u-1, head.v));
+    }
+  }
+  return num_labeled_px;
 }
+
 
 /// Image Segmentation
 
