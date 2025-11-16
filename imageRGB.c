@@ -11,8 +11,8 @@
 /// 2025
 
 // Student authors (fill in below):
-// NMec: 
-// Name: 
+// NMec: 125990
+// Name: Gonçalo Figueiredo
 // NMec: 126099
 // Name: Simão Pinto
 //
@@ -687,10 +687,34 @@ int ImageRegionFillingRecursive(Image img, int u, int v, uint16 label) {
   assert(ImageIsValidPixel(img, u, v));
   assert(label < FIXED_LUT_SIZE);
 
-  // TO BE COMPLETED
-  // ...
+  uint16 original_label= img->image[v][u];
 
-  return 0;
+  int num_labeled_px= 1;
+
+  int coord_adjs[4][2];
+
+  int n_adj= 0;
+  coord_adjs[n_adj][0]= v+1;
+  coord_adjs[n_adj++][1]= u;
+
+  coord_adjs[n_adj][0]= v-1;
+  coord_adjs[n_adj++][1]= u;
+
+  coord_adjs[n_adj][0]= v;
+  coord_adjs[n_adj++][1]= u+1;
+
+  coord_adjs[n_adj][0]= v;
+  coord_adjs[n_adj++][1]= u-1;
+
+  img->image[v][u]= label;
+
+  for (int i= 0; i < n_adj; i++){
+    if(ImageIsValidPixel(img, coord_adjs[i][1], coord_adjs[i][0]) && img->image[coord_adjs[i][0]][coord_adjs[i][1]] == original_label){
+      num_labeled_px+=ImageRegionFillingRecursive(img, coord_adjs[i][1], coord_adjs[i][0], label);
+    }
+  }
+
+  return num_labeled_px;
 }
 
 /// Region growing using a STACK of pixel coordinates to
@@ -700,10 +724,27 @@ int ImageRegionFillingWithSTACK(Image img, int u, int v, uint16 label) {
   assert(ImageIsValidPixel(img, u, v));
   assert(label < FIXED_LUT_SIZE);
 
-  // TO BE COMPLETED
-  // ...
+  int num_labeled_px= 0;
 
-  return 0;
+  uint16 original_label= img->image[v][u];
+
+  int size= 4;
+  Stack* PixelCoordsStack= StackCreate(size);
+  StackPush(PixelCoordsStack, PixelCoordsCreate(u, v));
+
+  PixelCoords top;
+  while(StackSize(PixelCoordsStack) != 0){
+    top= StackPop(PixelCoordsStack);
+    if(ImageIsValidPixel(img, top.u, top.v) && img->image[top.v][top.u] != label && img->image[top.v][top.u] == original_label){
+      img->image[top.v][top.u]= label;
+      num_labeled_px++;
+      StackPush(PixelCoordsStack, PixelCoordsCreate(top.u+1, top.v));
+      StackPush(PixelCoordsStack, PixelCoordsCreate(top.u, top.v+1));
+      StackPush(PixelCoordsStack, PixelCoordsCreate(top.u, top.v-1));
+      StackPush(PixelCoordsStack, PixelCoordsCreate(top.u-1, top.v));
+    }
+  }
+  return num_labeled_px;
 }
 
 /// Region growing using a QUEUE of pixel coordinates to

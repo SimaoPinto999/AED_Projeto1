@@ -169,5 +169,89 @@ int main(int argc, char* argv[]) {
   ImageDestroy(&image_2);
   ImageDestroy(&image_3);
 
+
+  printf("\n10) ImageRegionFillingRecursive\n");
+  printf("10.1) Flood fill numa imagem totalmente branca\n");
+
+  Image img_fill101 = ImageCreate(5, 5);
+
+  Image img_expected101 = ImageCreateChess(5, 5, 5, 0x000000);
+
+  int filled101 = ImageRegionFillingRecursive(img_fill101, 0, 0, 1);
+
+  printf("Pixels rotulados: %d (esperado: 25)\n", filled101);
+  int equal101 = ImageIsEqual(img_fill101, img_expected101);
+  printf("Imagem obtida == imagem esperada? %s\n", equal101 ? "SIM" : "NAO");
+
+  assert(filled101 == 25);
+  assert(equal101);
+
+  
+  printf("\n10.2) Flood fill numa região (bloco) de um padrão de xadrez\n");
+
+  Image img_fill102 = ImageCreateChess(4, 4, 2, 0x000000);
+
+  int filled102 = ImageRegionFillingRecursive(img_fill102, 1, 1, 2);
+
+  printf("Pixels rotulados: %d (esperado: 4)\n", filled102);
+  assert(filled102 == 4);
+
+
+  printf("\n10.3) Flood fill numa palete onde cada pixel tem cor diferente\n");
+
+  Image img_fill103 = ImageCreatePalete(8, 8, 1);
+
+  int filled103 = ImageRegionFillingRecursive(img_fill103, 3, 4, 999);
+
+  printf("Pixels rotulados: %d (esperado: 1)\n", filled103);
+  assert(filled103 == 1);
+
+  ImageDestroy(&img_fill101);
+  ImageDestroy(&img_expected101);
+  ImageDestroy(&img_fill102);
+  ImageDestroy(&img_fill103);
+
+
+  printf("\n11) ImageRegionFillingWithSTACK\n");
+  printf("11.1) Flood fill numa imagem totalmente branca\n");
+
+  Image img_fill111 = ImageCreate(5, 5);
+
+  Image img_expected111 = ImageCreateChess(5, 5, 5, 0x000000);
+
+  int filled111 = ImageRegionFillingWithSTACK(img_fill111, 0, 0, 1);
+
+  printf("Pixels rotulados: %d (esperado: 25)\n", filled111);
+  int equal111 = ImageIsEqual(img_fill111, img_expected111);
+  printf("Imagem obtida == imagem esperada? %s\n", equal111 ? "SIM" : "NAO");
+
+  assert(filled111 == 25);
+  assert(equal111);
+
+  
+  printf("\n11.2) Flood fill numa região (bloco) de um padrão de xadrez\n");
+
+  Image img_fill112 = ImageCreateChess(4, 4, 2, 0x000000);
+
+  int filled112 = ImageRegionFillingWithSTACK(img_fill112, 1, 1, 2);
+
+  printf("Pixels rotulados: %d (esperado: 4)\n", filled112);
+  assert(filled112 == 4);
+
+
+  printf("\n11.3) Flood fill numa palete onde cada pixel tem cor diferente\n");
+
+  Image img_fill113 = ImageCreatePalete(8, 8, 1);
+
+  int filled113 = ImageRegionFillingWithSTACK(img_fill113, 3, 4, 999);
+
+  printf("Pixels rotulados: %d (esperado: 1)\n", filled113);
+  assert(filled113 == 1);
+
+  ImageDestroy(&img_fill111);
+  ImageDestroy(&img_expected111);
+  ImageDestroy(&img_fill112);
+  ImageDestroy(&img_fill113);
+
   return 0;
 }
