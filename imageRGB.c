@@ -681,40 +681,27 @@ int ImageIsValidPixel(const Image img, int u, int v) {
 
 /// Each function carries out a different version of the algorithm.
 
+// Auxiliar function that implements the flood fill algorithm
+static int FloodFill(Image img, int u, int v, uint16 original_label, uint16 label){
+  if(!ImageIsValidPixel(img, u, v) || img->image[v][u] != original_label){
+    return 0;
+  }
+
+  img->image[v][u]= label;
+
+  return 1 + FloodFill(img, u+1, v, original_label, label)
+           + FloodFill(img, u, v-1, original_label, label)
+           + FloodFill(img, u, v+1, original_label, label)
+           + FloodFill(img, u-1, v, original_label, label);
+}
+
 /// Region growing using the recursive flood-filling algorithm.
 int ImageRegionFillingRecursive(Image img, int u, int v, uint16 label) {
   assert(img != NULL);
   assert(ImageIsValidPixel(img, u, v));
   assert(label < FIXED_LUT_SIZE);
 
-  uint16 original_label= img->image[v][u];
-
-  int num_labeled_px= 1;
-
-  int coord_adjs[4][2];
-
-  int n_adj= 0;
-  coord_adjs[n_adj][0]= v+1;
-  coord_adjs[n_adj++][1]= u;
-
-  coord_adjs[n_adj][0]= v-1;
-  coord_adjs[n_adj++][1]= u;
-
-  coord_adjs[n_adj][0]= v;
-  coord_adjs[n_adj++][1]= u+1;
-
-  coord_adjs[n_adj][0]= v;
-  coord_adjs[n_adj++][1]= u-1;
-
-  img->image[v][u]= label;
-
-  for (int i= 0; i < n_adj; i++){
-    if(ImageIsValidPixel(img, coord_adjs[i][1], coord_adjs[i][0]) && img->image[coord_adjs[i][0]][coord_adjs[i][1]] == original_label){
-      num_labeled_px+=ImageRegionFillingRecursive(img, coord_adjs[i][1], coord_adjs[i][0], label);
-    }
-  }
-
-  return num_labeled_px;
+  return FloodFill(img, u, v, img->image[v][u], label);
 }
 
 /// Region growing using a STACK of pixel coordinates to
@@ -744,6 +731,7 @@ int ImageRegionFillingWithSTACK(Image img, int u, int v, uint16 label) {
       StackPush(PixelCoordsStack, PixelCoordsCreate(top.u-1, top.v));
     }
   }
+  StackDestroy(&PixelCoordsStack);
   return num_labeled_px;
 }
 
@@ -759,21 +747,22 @@ int ImageRegionFillingWithQUEUE(Image img, int u, int v, uint16 label) {
   uint16 original_label= img->image[v][u];
 
   int size= 4;
-  Queue* PixelCoordsStack= QueueCreate(size);
-  QueueEnqueue(PixelCoordsStack, PixelCoordsCreate(u, v));
+  Queue* PixelCoordsQueue= QueueCreate(size);
+  QueueEnqueue(PixelCoordsQueue, PixelCoordsCreate(u, v));
 
   PixelCoords head;
-  while(QueueSize(PixelCoordsStack) != 0){
-    head= QueueDequeue(PixelCoordsStack);
+  while(QueueSize(PixelCoordsQueue) != 0){
+    head= QueueDequeue(PixelCoordsQueue);
     if(ImageIsValidPixel(img, head.u, head.v) && img->image[head.v][head.u] != label && img->image[head.v][head.u] == original_label){
       img->image[head.v][head.u]= label;
       num_labeled_px++;
-      QueueEnqueue(PixelCoordsStack, PixelCoordsCreate(head.u+1, head.v));
-      QueueEnqueue(PixelCoordsStack, PixelCoordsCreate(head.u, head.v+1));
-      QueueEnqueue(PixelCoordsStack, PixelCoordsCreate(head.u, head.v-1));
-      QueueEnqueue(PixelCoordsStack, PixelCoordsCreate(head.u-1, head.v));
+      QueueEnqueue(PixelCoordsQueue, PixelCoordsCreate(head.u+1, head.v));
+      QueueEnqueue(PixelCoordsQueue, PixelCoordsCreate(head.u, head.v+1));
+      QueueEnqueue(PixelCoordsQueue, PixelCoordsCreate(head.u, head.v-1));
+      QueueEnqueue(PixelCoordsQueue, PixelCoordsCreate(head.u-1, head.v));
     }
   }
+  QueueDestroy(&PixelCoordsQueue);
   return num_labeled_px;
 }
 
