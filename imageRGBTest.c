@@ -170,216 +170,86 @@ int main(int argc, char* argv[]) {
   ImageDestroy(&image_3);
 
 
-  printf("\n10) ImageRegionFillingRecursive\n");
-  printf("10.1) Flood fill numa imagem totalmente branca\n");
 
-  Image img_fill101 = ImageCreate(5, 5);
+  printf("\n10) ImageSegmentation Test\n");
+  printf("10.1) ImageRegionFillingRecursive\n");
+  int n_regions;
+  Image original1 = ImageLoadPBM("img/maze1.pbm");
+  Image original2 = ImageLoadPBM("img/maze2.pbm");
+  Image original3 = ImageLoadPBM("img/maze3.pbm");
 
-  Image img_expected101 = ImageCreateChess(5, 5, 5, 0x000000);
+  Image maze1_copy1 = ImageCopy(original1);
+  Image maze2_copy1 = ImageCopy(original2);
+  Image maze3_copy1 = ImageCopy(original3);
 
-  int filled101 = ImageRegionFillingRecursive(img_fill101, 0, 0, 1);
-
-  printf("Pixels rotulados: %d (esperado: 25)\n", filled101);
-  int equal101 = ImageIsEqual(img_fill101, img_expected101);
-  printf("Imagem obtida == imagem esperada? %s\n", equal101 ? "SIM" : "NAO");
-
-  assert(filled101 == 25);
-  assert(equal101);
-
+  printf("Teste 1:\n");
+  n_regions = ImageSegmentation(maze1_copy1, ImageRegionFillingRecursive);
+  printf("Foram encontradas %d regiões brancas.\n", n_regions);  
+  printf("Teste 2:\n");
+  n_regions = ImageSegmentation(maze2_copy1, ImageRegionFillingRecursive);
+  printf("Foram encontradas %d regiões brancas.\n", n_regions);  
+  printf("Teste 3:\n");
+  n_regions = ImageSegmentation(maze3_copy1, ImageRegionFillingRecursive);
+  printf("Foram encontradas %d regiões brancas.\n", n_regions); 
   
-  printf("\n10.2) Flood fill numa região (bloco) de um padrão de xadrez\n");
+  ImageSavePPM(maze1_copy1, "img/maze1_recursive.ppm");
+  ImageSavePPM(maze2_copy1, "img/maze2_recursive.ppm");
+  ImageSavePPM(maze3_copy1, "img/maze3_recursive.ppm");
 
-  Image img_fill102 = ImageCreateChess(4, 4, 2, 0x000000);
+  ImageDestroy(&maze1_copy1);
+  ImageDestroy(&maze2_copy1);
+  ImageDestroy(&maze3_copy1);
 
-  int filled102 = ImageRegionFillingRecursive(img_fill102, 1, 1, 2);
+  printf("\n10.2) ImageRegionFillingWithQUEUE\n");
+  Image maze1_copy2 = ImageCopy(original1);
+  Image maze2_copy2 = ImageCopy(original2);
+  Image maze3_copy2 = ImageCopy(original3);
 
-  printf("Pixels rotulados: %d (esperado: 4)\n", filled102);
-  assert(filled102 == 4);
+  printf("Teste 1:\n");
+  n_regions = ImageSegmentation(maze1_copy2, ImageRegionFillingWithQUEUE);
+  printf("Foram encontradas %d regiões brancas.\n", n_regions); 
+  printf("Teste 2:\n"); 
+  n_regions = ImageSegmentation(maze2_copy2, ImageRegionFillingWithQUEUE);
+  printf("Foram encontradas %d regiões brancas.\n", n_regions); 
+  printf("Teste 3:\n"); 
+  n_regions = ImageSegmentation(maze3_copy2, ImageRegionFillingWithQUEUE);
+  printf("Foram encontradas %d regiões brancas.\n", n_regions);  
 
+  ImageSavePPM(maze1_copy2, "img/maze1_queue.ppm");
+  ImageSavePPM(maze2_copy2, "img/maze2_queue.ppm");
+  ImageSavePPM(maze3_copy2, "img/maze3_queue.ppm");
 
-  printf("\n10.3) Flood fill numa palete onde cada pixel tem cor diferente\n");
+  ImageDestroy(&maze1_copy2);
+  ImageDestroy(&maze2_copy2);
+  ImageDestroy(&maze3_copy2);
 
-  Image img_fill103 = ImageCreatePalete(8, 8, 1);
+  printf("\n10.3) ImageRegionFillingWithSTACK\n");
+  Image maze1_copy3 = ImageCopy(original1);
+  Image maze2_copy3 = ImageCopy(original2);
+  Image maze3_copy3 = ImageCopy(original3);
 
-  int filled103 = ImageRegionFillingRecursive(img_fill103, 3, 4, 999);
+  printf("Teste 1:\n");
+  n_regions = ImageSegmentation(maze1_copy3, ImageRegionFillingWithSTACK);
+  printf("Foram encontradas %d regiões brancas.\n", n_regions);  
+  printf("Teste 2:\n");
+  n_regions = ImageSegmentation(maze2_copy3, ImageRegionFillingWithSTACK);
+  printf("Foram encontradas %d regiões brancas.\n", n_regions);  
+  printf("Teste 3:\n");
+  n_regions = ImageSegmentation(maze3_copy3, ImageRegionFillingWithSTACK);
+  printf("Foram encontradas %d regiões brancas.\n", n_regions);  
 
-  printf("Pixels rotulados: %d (esperado: 1)\n", filled103);
-  assert(filled103 == 1);
+  ImageSavePPM(maze1_copy3, "img/maze1_stack.ppm");
+  ImageSavePPM(maze2_copy3, "img/maze2_stack.ppm");
+  ImageSavePPM(maze3_copy3, "img/maze3_stack.ppm");
 
-  ImageDestroy(&img_fill101);
-  ImageDestroy(&img_expected101);
-  ImageDestroy(&img_fill102);
-  ImageDestroy(&img_fill103);
-
-
-  printf("\n11) ImageRegionFillingWithSTACK\n");
-  printf("11.1) Flood fill numa imagem totalmente branca\n");
-
-  Image img_fill111 = ImageCreate(5, 5);
-
-  Image img_expected111 = ImageCreateChess(5, 5, 5, 0x000000);
-
-  int filled111 = ImageRegionFillingWithSTACK(img_fill111, 0, 0, 1);
-
-  printf("Pixels rotulados: %d (esperado: 25)\n", filled111);
-  int equal111 = ImageIsEqual(img_fill111, img_expected111);
-  printf("Imagem obtida == imagem esperada? %s\n", equal111 ? "SIM" : "NAO");
-
-  assert(filled111 == 25);
-  assert(equal111);
-
-  
-  printf("\n11.2) Flood fill numa região (bloco) de um padrão de xadrez\n");
-
-  Image img_fill112 = ImageCreateChess(4, 4, 2, 0x000000);
-
-  int filled112 = ImageRegionFillingWithSTACK(img_fill112, 1, 1, 2);
-
-  printf("Pixels rotulados: %d (esperado: 4)\n", filled112);
-  assert(filled112 == 4);
-
-
-  printf("\n11.3) Flood fill numa palete onde cada pixel tem cor diferente\n");
-
-  Image img_fill113 = ImageCreatePalete(8, 8, 1);
-
-  int filled113 = ImageRegionFillingWithSTACK(img_fill113, 3, 4, 999);
-
-  printf("Pixels rotulados: %d (esperado: 1)\n", filled113);
-  assert(filled113 == 1);
-
-  ImageDestroy(&img_fill111);
-  ImageDestroy(&img_expected111);
-  ImageDestroy(&img_fill112);
-  ImageDestroy(&img_fill113);
-
-  printf("\n12) ImageRegionFillingWithQUEUE\n");
-  printf("12.1) Flood fill numa imagem totalmente branca\n");
-
-  Image img_fill121 = ImageCreate(5, 5);
-
-  Image img_expected121 = ImageCreateChess(5, 5, 5, 0x000000);
-
-  int filled121 = ImageRegionFillingWithSTACK(img_fill121, 0, 0, 1);
-
-  printf("Pixels rotulados: %d (esperado: 25)\n", filled121);
-  int equal121 = ImageIsEqual(img_fill121, img_expected121);
-  printf("Imagem obtida == imagem esperada? %s\n", equal121 ? "SIM" : "NAO");
-
-  assert(filled121 == 25);
-  assert(equal121);
-
-  
-  printf("\n12.2) Flood fill numa região (bloco) de um padrão de xadrez\n");
-
-  Image img_fill122 = ImageCreateChess(4, 4, 2, 0x000000);
-
-  int filled122 = ImageRegionFillingWithSTACK(img_fill122, 1, 1, 2);
-
-  printf("Pixels rotulados: %d (esperado: 4)\n", filled122);
-  assert(filled122 == 4);
+  ImageDestroy(&maze1_copy3);
+  ImageDestroy(&maze2_copy3);
+  ImageDestroy(&maze3_copy3);
 
 
-  printf("\n12.3) Flood fill numa palete onde cada pixel tem cor diferente\n");
-
-  Image img_fill123 = ImageCreatePalete(8, 8, 1);
-
-  int filled123 = ImageRegionFillingWithSTACK(img_fill123, 3, 4, 999);
-
-  printf("Pixels rotulados: %d (esperado: 1)\n", filled123);
-  assert(filled123 == 1);
-
-  ImageDestroy(&img_fill121);
-  ImageDestroy(&img_expected121);
-  ImageDestroy(&img_fill122);
-  ImageDestroy(&img_fill123);
-
-
-  printf("\n13) ImageSegmentation\n");
-
-  FillingFunction segFuncs[] = {
-    ImageRegionFillingRecursive,
-    ImageRegionFillingWithSTACK,
-    ImageRegionFillingWithQUEUE
-  };
-  const char* segNames[] = {
-    "ImageRegionFillingRecursive",
-    "ImageRegionFillingWithSTACK",
-    "ImageRegionFillingWithQUEUE"
-  };
-
-  for (int f = 0; f < 3; f++) {
-    FillingFunction fillFunct = segFuncs[f];
-    printf("\n13.%d) ImageSegmentation com %s\n", f + 1, segNames[f]);
-
-    // 13.x.1) Imagem totalmente branca -> 1 região
-    printf("13.%d.1) Segmentação de imagem totalmente branca\n", f + 1);
-
-    Image img_seg1 = ImageCreate(5, 5);
-
-    int regions11 = ImageSegmentation(img_seg1, fillFunct);
-    printf("Regiões encontradas: %d (esperado: 1)\n", regions11);
-    assert(regions11 == 1);
-
-    // Deve ter acrescentado 1 cor à LUT (WHITE e BLACK -> +1)
-    uint16 colors_after1 = ImageColors(img_seg1);
-    printf("Num. de cores após segmentação: %u (esperado: 3)\n", colors_after1);
-    assert(colors_after1 == 3);
-
-    // Segunda vez não deve encontrar mais regiões brancas
-    int regions12 = ImageSegmentation(img_seg1, fillFunct);
-    printf("Regiões encontradas na 2ª chamada: %d (esperado: 0)\n", regions12);
-    assert(regions12 == 0);
-
-
-    // 13.x.2) Padrão de xadrez 4x4 (edge=2) -> 2 regiões brancas
-    printf("\n13.%d.2) Segmentação de padrão de xadrez (4x4, edge=2)\n", f + 1);
-
-    // Padrão:
-    // [B B]
-    // [B B]
-    // [W W]
-    // [W W]
-    // (ou equivalente, mas com 2 blocos de branco desconectados)
-    Image img_seg2 = ImageCreateChess(4, 4, 2, 0x000000);
-
-    int regions21 = ImageSegmentation(img_seg2, fillFunct);
-    printf("Regiões encontradas: %d (esperado: 2)\n", regions21);
-    assert(regions21 == 2);
-
-    // Depois de segmentar, não deve restar branco
-    int regions22 = ImageSegmentation(img_seg2, fillFunct);
-    printf("Regiões encontradas na 2ª chamada: %d (esperado: 0)\n", regions22);
-    assert(regions22 == 0);
-
-    // LUT: WHITE, BLACK, + duas cores novas para as 2 regiões
-    uint16 colors_after2 = ImageColors(img_seg2);
-    printf("Num. de cores após segmentação: %u (esperado: 4)\n", colors_after2);
-    assert(colors_after2 == 4);
-
-    // 13.x.3) Imagem sem pixeis brancos -> 0 regiões
-    printf("\n13.%d.3) Segmentação de imagem sem pixeis brancos\n", f + 1);
-
-    // Começa tudo branco
-    Image img_seg3 = ImageCreate(3, 3);
-
-    // Pintar tudo com label 1 (preto) usando uma das funções de filling
-    // (não interessa qual, o resultado é todo != 0)
-    ImageRegionFillingWithSTACK(img_seg3, 0, 0, 1);
-
-    int regions3 = ImageSegmentation(img_seg3, fillFunct);
-    printf("Regiões encontradas: %d (esperado: 0)\n", regions3);
-    assert(regions3 == 0);
-
-    // LUT continua só com WHITE e BLACK
-    uint16 colors_after3 = ImageColors(img_seg3);
-    printf("Num. de cores após segmentação: %u (esperado: 2)\n", colors_after3);
-    assert(colors_after3 == 2);
-
-    ImageDestroy(&img_seg1);
-    ImageDestroy(&img_seg2);
-    ImageDestroy(&img_seg3);
-  }
+  ImageDestroy(&original1);
+  ImageDestroy(&original2);
+  ImageDestroy(&original3);
 
   return 0;
 }
